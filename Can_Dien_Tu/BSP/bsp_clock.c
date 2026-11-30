@@ -10,5 +10,5 @@ void clock_init_hsi8(void) {
     RCC->CR &= ~RCC_CR_PLLON;
     RCC->CFGR &= ~(RCC_CFGR_HPRE | RCC_CFGR_PPRE1 | RCC_CFGR_PPRE2);
 
-    
+
 }
