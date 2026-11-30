@@ -7,5 +7,6 @@
 void tim2_init_1mhz(void);
 uint32_t millis(void);
 void delay_us(uint32_t us);
+void delay_ms(uint32_t ms);
 
 #endif
