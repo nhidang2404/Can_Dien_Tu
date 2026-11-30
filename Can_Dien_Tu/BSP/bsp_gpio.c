@@ -21,11 +21,22 @@ void gpio_init(void) {
 }
 
 void alarm_set(bool on) {
-    led_red_set(on);
-    buzzer_set(on);
+    if (on) {
+        GPIOA->BSRR = GPIO_BSRR_BS4 | GPIO_BSRR_BR3;
+    } else {
+        GPIOA->BSRR = GPIO_BSRR_BR4 | GPIO_BSRR_BS3;
+    }
 }
 
-btn_event_t button_tare_event(void) {
+void led_pc13_task(void) {
+    static uint32_t last_toggle = 0;
+    if (millis() - last_toggle >= 500) {
+        last_toggle = millis();
+        GPIOC->ODR ^= GPIO_ODR_ODR13;
+    }
+}
+
+bool button_tare_event(void) {
     static uint8_t last_raw = 1;
     static uint8_t stable = 1;
     static uint32_t last_time = 0;
@@ -42,14 +53,14 @@ btn_event_t button_tare_event(void) {
         if (stable != raw) {
             stable = raw;
             if (stable == 0) {
-                return BTN_SHORT_PRESS;
+                return true;
             }
         }
     }
-    return BTN_NONE;
+    return false;
 }
 
-btn_event_t button_cal_event(void) {
+bool button_cal_event(void) {
     static uint8_t last_raw = 1;
     static uint8_t stable = 1;
     static uint32_t last_time = 0;
@@ -70,15 +81,13 @@ btn_event_t button_cal_event(void) {
             if (stable == 0) {
                 press_time = now;
                 hold_sent = false;
-            } else if (!hold_sent) {
-                return BTN_SHORT_PRESS;
             }
         } else if (stable == 0 && !hold_sent) {
             if (now - press_time >= CAL_HOLD_MS) {
                 hold_sent = true;
-                return BTN_LONG_PRESS_3S;
+                return true;
             }
         }
     }
-    return BTN_NONE;
+    return false;
 }
