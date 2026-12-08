@@ -53,7 +53,7 @@ bool i2c_write(uint8_t addr, const uint8_t *data, uint16_t len) {
     while (!(I2C1->SR1 & I2C_SR1_ADDR)) {
         // Kiểm tra lỗi không nhận được ACK (AF - Acknowledge Failure)
         if (I2C1->SR1 & I2C_SR1_AF) {
-            I2C1->SR1 &= ~I2C_SR1_AF;
+            I2C1->SR1 = ~I2C_SR1_AF;
             I2C1->CR1 |= I2C_CR1_STOP;
             return false;
         }
