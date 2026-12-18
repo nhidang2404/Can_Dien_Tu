@@ -7,5 +7,6 @@
 
 void i2c1_init(void);
 bool i2c_write(uint8_t addr, const uint8_t *data, uint16_t len);
+uint8_t i2c_scan_first(void);
 
 #endif

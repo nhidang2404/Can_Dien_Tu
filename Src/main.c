@@ -144,6 +144,7 @@ int main(void) {
                 case STATE_ERR:
                     snprintf(line0, sizeof(line0), "LOI CAM BIEN!   ");
                     snprintf(line1, sizeof(line1), "Timeout %lus", (unsigned long)((now - err_start_ms) / 1000U));
+                    break;
 
                 case STATE_CAL_ZERO:
                     snprintf(line0, sizeof(line0), "CAL 1: DE TRONG ");

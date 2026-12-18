@@ -3,7 +3,8 @@
 #include "bsp_timer.h" // Dùng hàm delay của project (ví dụ delay_ms / delay_us)
 
 /* Địa chỉ I2C 7-bit của PCF8574 (thường là 0x27 hoặc 0x3F) */
-#define LCD_ADDR        0x27
+/* Địa chỉ I2C 7-bit của PCF8574 (tự dò, mặc định 0x27) */
+static uint8_t lcd_addr = 0x27;
 
 /* Bit điều khiển trên chip PCF8574 nối với chân LCD */
 #define LCD_RS          (1U << 0) // P0: 0 = Lệnh (Command), 1 = Dữ liệu (Data)
@@ -19,7 +20,8 @@ static void lcd_write_nibble(uint8_t nibble, uint8_t rs_flag) {
     seq[0] = data | LCD_EN;   // Kéo chân EN lên mức 1
     seq[1] = data & ~LCD_EN;  // Kéo chân EN xuống mức 0 để LCD chốt dữ liệu
 
-    i2c_write(LCD_ADDR, seq, 2);
+    i2c_write(lcd_addr, seq, 2);
+    delay_us(50);             // Chờ LCD kịp chốt dữ liệu, chống lệch nhịp 4-bit
 }
 
 /* Hàm nội bộ: Gửi trọn vẹn 1 byte (tách thành 4-bit cao trước, 4-bit thấp sau) */
@@ -42,6 +44,12 @@ static void lcd_send_data(uint8_t data) {
 void lcd_init(void) {
     i2c1_init();       // Đảm bảo I2C1 đã được khởi tạo
     delay_ms(50);      // Chờ nguồn LCD ổn định sau khi cấp điện (>40ms)
+
+    /* Tự động dò địa chỉ I2C của module LCD (0x27, 0x3F, ...) */
+    uint8_t found = i2c_scan_first();
+    if (found != 0) {
+        lcd_addr = found;
+    }
 
     // Chuỗi lệnh "đánh thức" và ép LCD về chế độ 4-bit
     lcd_write_nibble(0x30, 0);

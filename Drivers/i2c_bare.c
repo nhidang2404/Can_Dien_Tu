@@ -82,3 +82,12 @@ bool i2c_write(uint8_t addr, const uint8_t *data, uint16_t len) {
 
     return true;
 }
+uint8_t i2c_scan_first(void) {
+    for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+        uint8_t dummy = 0x08; // Bật đèn nền
+        if (i2c_write(addr, &dummy, 1)) {
+            return addr;
+        }
+    }
+    return 0; // Không tìm thấy thiết bị I2C nào phản hồi
+}
